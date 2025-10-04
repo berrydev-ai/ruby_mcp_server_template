@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require "my_mcp_server/core/dispatcher"
+
+dispatcher = MyMCPServer::Core::Dispatcher.new
+$stdout.sync = true
+
+ARGF.each_line do |line|
+  line = line.strip
+  next if line.empty?
+  begin
+    resp = dispatcher.call(line)
+    puts(resp)
+  rescue => e
+    warn e.full_message
+    err = { jsonrpc: "2.0", id: nil, error: { code: -32000, message: e.message } }
+    puts(JSON.generate(err))
+  end
+end
